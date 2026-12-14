@@ -1,0 +1,15 @@
+{
+  "oct_window_mean_per_day": 159.0,
+  "oct_cv_extra_poisson": 0.09195345060258799,
+  "nov_window_mean_per_day": 143.66666666666666,
+  "share_corr_model_vs_nov": 0.9475699921963764,
+  "share_max_abs_diff_pp": 2.776218369902065,
+  "share_mean_abs_diff_pp": 0.6176084137974632,
+  "nov_hours_inside_model_band": "12/15",
+  "evening_share_15_19_model": 0.45609047822997023,
+  "evening_share_15_19_nov": 0.45630317092034034,
+  "var_over_mean_model_at_oct_level": 2.4024528781560868,
+  "var_over_mean_oct_obs": 2.3444144953578916,
+  "var_over_mean_nov_obs": 3.953596287703017,
+  "nov_level_vs_oct_pct": -9.643605870020966
+}

@@ -1,0 +1,92 @@
+pilot sd 0.0700388399817377 R needed 754 R used 1000
+min ports {'No limit': 28, '3 h limit': 26, '2 h limit': 24, '1.5 h limit': 20}
+                       A                    B  diff_pp  hw_pp  hw_unpaired_pp
+0    2 h limit, 20 ports   No limit, 20 ports    -7.49   0.19            0.51
+1  1.5 h limit, 20 ports  2 h limit, 20 ports    -3.04   0.12            0.41
+2    3 h limit, 20 ports   No limit, 20 ports    -3.33   0.13            0.54
+3    2 h limit, 24 ports   No limit, 28 ports    -1.20   0.13            0.36
+4     No limit, 24 ports   No limit, 20 ports    -6.30   0.11            0.53
+{
+  "pilot_sd_p_blocked": 0.0700388399817377,
+  "R_needed": 754,
+  "R_used": 1000,
+  "mean_arrivals_per_day": 87.115,
+  "min_ports_for_5pct": {
+    "No limit": 28,
+    "3 h limit": 26,
+    "2 h limit": 24,
+    "1.5 h limit": 20
+  },
+  "peak_occupancy_hour": 18,
+  "mean_plug_h": {
+    "No limit": 2.827637500566286,
+    "3 h limit": 2.4818022666435064,
+    "2 h limit": 2.129122320664303,
+    "1.5 h limit": 1.8627088713148021
+  },
+  "sens_base_2h": {
+    "p_blocked": 0.03382641602683379,
+    "p_blocked_hw": 0.0023791149699593558,
+    "p_success": 0.9497006673917694,
+    "p_success_hw": 0.0024578691963061308,
+    "utilization": 0.4923482244262527,
+    "utilization_hw": 0.003913394713336629,
+    "blocked": 3.197,
+    "blocked_hw": 0.2385490225965761,
+    "mean_plug_h": 2.136496639136796,
+    "mean_plug_h_hw": 0.006927316380898326
+  },
+  "sens_base_nolimit": {
+    "p_blocked": 0.04522983266871592,
+    "p_blocked_hw": 0.002900356416180959,
+    "p_success": 0.9385426665181256,
+    "p_success_hw": 0.002935544392564603,
+    "utilization": 0.5539659380762123,
+    "utilization_hw": 0.004211370997242907,
+    "blocked": 4.265,
+    "blocked_hw": 0.29144670047749593,
+    "mean_plug_h": 2.8424531755024462,
+    "mean_plug_h_hw": 0.010578074653099779
+  }
+}
+                                     factor level  p_blocked_2h   hw_2h  p_success_2h  p_fail_2h  p_fail_hw_2h  p_blocked_nolimit  hw_nolimit
+0              Scooter adoption (1.5% / 4%)   low        0.0005  0.0003        0.9820     0.0180        0.0011             0.0005      0.0003
+1              Scooter adoption (1.5% / 4%)  high        0.1428  0.0035        0.8423     0.1577        0.0035             0.1750      0.0038
+2    Time on campus, median (1.5 h / 3.5 h)   low        0.0049  0.0009        0.8875     0.1125        0.0021             0.0016      0.0005
+3    Time on campus, median (1.5 h / 3.5 h)  high        0.0622  0.0032        0.9344     0.0656        0.0032             0.1281      0.0043
+4        Compliance with limit (30% / 100%)   low        0.0622  0.0032        0.9219     0.0781        0.0033             0.0452      0.0029
+5        Compliance with limit (30% / 100%)  high        0.0184  0.0018        0.9648     0.0352        0.0019             0.0452      0.0029
+6      Share on campus per day (60% / 100%)   low        0.0051  0.0010        0.9777     0.0223        0.0014             0.0066      0.0012
+7      Share on campus per day (60% / 100%)  high        0.0835  0.0032        0.9006     0.0994        0.0032             0.1068      0.0036
+8   Charge every other day (40% / 70% need)   low        0.0084  0.0013        0.9745     0.0255        0.0016             0.0111      0.0016
+9   Charge every other day (40% / 70% need)  high        0.1139  0.0034        0.8707     0.1293        0.0034             0.1430      0.0038
+10     Day-to-day variability CV (0 / 0.30)   low        0.0334  0.0022        0.9500     0.0500        0.0023             0.0446      0.0027
+11     Day-to-day variability CV (0 / 0.30)  high        0.0416  0.0037        0.9420     0.0580        0.0037             0.0527      0.0043
+12             Full-charge time (3 h / 5 h)   low        0.0338  0.0024        0.9619     0.0381        0.0024             0.0452      0.0029
+13             Full-charge time (3 h / 5 h)  high        0.0338  0.0024        0.9252     0.0748        0.0025             0.0452      0.0029
+14              Speed threshold (40% / 60%)   low        0.0338  0.0024        0.9663     0.0337        0.0022             0.0452      0.0029
+15              Speed threshold (40% / 60%)  high        0.0338  0.0024        0.9128     0.0872        0.0026             0.0452      0.0029
+16         Arrival shape (Nov / flat 08-18)   low        0.0301  0.0023        0.9533     0.0467        0.0024             0.0398      0.0028
+17         Arrival shape (Nov / flat 08-18)  high        0.0312  0.0024        0.9523     0.0477        0.0025             0.0494      0.0032
+    adoption       policy  ports_needed  daily_demand
+0      0.010     No limit            12       33.4680
+1      0.010    2 h limit            10       33.4680
+2      0.010  1.5 h limit             9       33.4680
+3      0.020     No limit            22       66.9360
+4      0.020    2 h limit            18       66.9360
+5      0.020  1.5 h limit            16       66.9360
+6      0.026     No limit            28       87.0168
+7      0.026    2 h limit            23       87.0168
+8      0.026  1.5 h limit            20       87.0168
+9      0.030     No limit            32      100.4040
+10     0.030    2 h limit            26      100.4040
+11     0.030  1.5 h limit            23      100.4040
+12     0.040     No limit            41      133.8720
+13     0.040    2 h limit            33      133.8720
+14     0.040  1.5 h limit            29      133.8720
+15     0.050     No limit            51      167.3400
+16     0.050    2 h limit            41      167.3400
+17     0.050  1.5 h limit            36      167.3400
+18     0.060     No limit            60      200.8080
+19     0.060    2 h limit            48      200.8080
+20     0.060  1.5 h limit            42      200.8080

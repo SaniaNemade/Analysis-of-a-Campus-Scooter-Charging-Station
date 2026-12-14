@@ -1,0 +1,26 @@
+{
+  "ks_triangular_p": 0.5351481059747494,
+  "ks_dwell_p": 0.07048603529591657,
+  "ks_exponential_p": 0.45282402705483116,
+  "multiplier_mean": 0.9996236578696367,
+  "multiplier_cv": 0.09210881918912761,
+  "nhpp_hours_target_inside_ci": 13,
+  "nhpp_hours": 15,
+  "nhpp_daily_mean": 87.20766666666667,
+  "nhpp_daily_var_over_mean": 0.9901880784890964,
+  "nhpp_target_daily": 87.01680000000002,
+  "ode_max_abs_error": 1.0916410060790582e-05,
+  "time_to_full_h": 3.997866136776995,
+  "time_25_to_50_h": 0.78125,
+  "hand_trace_soc_out": [
+    0.52,
+    0.3,
+    0.72
+  ],
+  "hand_trace_blocked": 1,
+  "hand_trace_matches": true,
+  "erlang_max_abs_diff": 0.0012620909366596045,
+  "erlang_inside_ci": "22/22",
+  "offered_load_none": 16.997226796002394,
+  "offered_load_2h": 10.99120222094286
+}

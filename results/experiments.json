@@ -1,0 +1,43 @@
+{
+  "pilot_sd_p_blocked": 0.0700388399817377,
+  "R_needed": 754,
+  "R_used": 1000,
+  "mean_arrivals_per_day": 87.115,
+  "min_ports_for_5pct": {
+    "No limit": 28,
+    "3 h limit": 26,
+    "2 h limit": 24,
+    "1.5 h limit": 20
+  },
+  "peak_occupancy_hour": 18,
+  "mean_plug_h": {
+    "No limit": 2.827637500566286,
+    "3 h limit": 2.4818022666435064,
+    "2 h limit": 2.129122320664303,
+    "1.5 h limit": 1.8627088713148021
+  },
+  "sens_base_2h": {
+    "p_blocked": 0.03382641602683379,
+    "p_blocked_hw": 0.0023791149699593558,
+    "p_success": 0.9497006673917694,
+    "p_success_hw": 0.0024578691963061308,
+    "utilization": 0.4923482244262527,
+    "utilization_hw": 0.003913394713336629,
+    "blocked": 3.197,
+    "blocked_hw": 0.2385490225965761,
+    "mean_plug_h": 2.136496639136796,
+    "mean_plug_h_hw": 0.006927316380898327
+  },
+  "sens_base_nolimit": {
+    "p_blocked": 0.04522983266871592,
+    "p_blocked_hw": 0.002900356416180959,
+    "p_success": 0.9385426665181256,
+    "p_success_hw": 0.002935544392564603,
+    "utilization": 0.5539659380762123,
+    "utilization_hw": 0.004211370997242907,
+    "blocked": 4.265,
+    "blocked_hw": 0.29144670047749593,
+    "mean_plug_h": 2.8424531755024462,
+    "mean_plug_h_hw": 0.010578074653099779
+  }
+}

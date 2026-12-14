@@ -1,0 +1,6 @@
+time,event,student,action,busy ports after
+8:00,ARRIVE,1,plug in,1
+8:30,ARRIVE,2,turned away,1
+9:00,UNPLUG,1,port freed,0
+9:30,ARRIVE,3,plug in,1
+10:30,UNPLUG,3,port freed,0
