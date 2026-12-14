@@ -11,6 +11,8 @@ Rules
   * Without a time limit the scooter stays plugged until the student leaves campus.
   * With a time limit L, a compliant student (prob. q) returns at L and moves the
     scooter to a regular rack; a non-compliant one leaves it until departure.
+  * With a charge-based release ("soc:0.8"), a compliant student's port is freed
+    as soon as the scooter reaches that charge (auto-unlock + app alert).
   * Charge gained while plugged follows the CC-CV ODE (charging.py).
   * Success = leaves with state of charge >= threshold (full speed ride home).
 
@@ -78,7 +80,11 @@ def simulate_day(p, c, limit, day, trace=False):
                 plugged[i] = True
                 stay = dwell[i]
                 if limit is not None and comply[i]:
-                    stay = min(stay, limit)
+                    if isinstance(limit, str):            # "soc:0.8" = release when charged to 80%
+                        target = float(limit.split(":")[1])
+                        stay = min(stay, ch.time_to_reach(soc0[i], target, r, k))
+                    else:                                 # fixed time limit in hours
+                        stay = min(stay, limit)
                 plug_dur[i] = stay
                 heapq.heappush(events, (t + stay, UNPLUG, i))
                 if trace:
