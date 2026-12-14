@@ -1,0 +1,39 @@
+digraph G {
+  graph [rankdir=LR, fontname="Inter", fontsize=10, nodesep=0.22, ranksep=0.35, pad=0.1, newrank=true];
+  node  [fontname="Inter", fontsize=9, shape=box, style="rounded,filled", fillcolor="#eef3fc", color="#2a6fdb", penwidth=1.1, margin="0.08,0.04"];
+  edge  [fontname="Inter", fontsize=8, color="#555555", arrowsize=0.6];
+
+  i1 [label="Arrival times\nNHPP (Citi Bike shape)\n× daily level (LogNormal)", fillcolor="#fff4ea", color="#e07b39"];
+  i2 [label="Charge on arrival\nTriangular(5, 25, 50)%", fillcolor="#fff4ea", color="#e07b39"];
+  i3 [label="Time on campus D\nLogNormal(median 2.5 h)\nComplies? Bernoulli(0.7)", fillcolor="#fff4ea", color="#e07b39"];
+
+  subgraph cluster_sys {
+    label="System boundary: charging station near campus (c ports, time-limit policy L)"; labelloc=t;
+    style="rounded"; color="#2a6fdb"; fontcolor="#2a6fdb";
+    a  [label="ARRIVE"];
+    d1 [label="Free port?\nB(t) < c", shape=diamond, fillcolor="white", margin="0.02,0.02"];
+    p  [label="Plug in, B(t)+1\ncharge S(t) by\nCC–CV ODE"];
+    r  [label="Turned away\n(no queue)", fillcolor="#fdecea", color="#c8453b"];
+    d2 [label="L reached and\ncomplies?", shape=diamond, fillcolor="white", margin="0.02,0.02"];
+    u1 [label="UNPLUG at L\n(move to rack)"];
+    u2 [label="UNPLUG at D\n(leaves campus)"];
+  }
+
+  o1 [label="% turned away", fillcolor="#eaf6f0", color="#2f9e6e"];
+  o2 [label="% leaving with\nS ≥ 50%", fillcolor="#eaf6f0", color="#2f9e6e"];
+  o3 [label="Port utilization", fillcolor="#eaf6f0", color="#2f9e6e"];
+
+  { rank=same; i1; a; }
+  { rank=same; i2; p; r; }
+  { rank=same; i3; d2; }
+  { rank=same; o1; o2; o3; }
+
+  i1 -> a; i2 -> p; i3 -> d2;
+  a -> d1;
+  d1 -> p [label="yes"];
+  d1 -> r [label="no"];
+  p -> d2;
+  d2 -> u1 [label="yes"];
+  d2 -> u2 [label="no / no limit"];
+  u1 -> o2; u2 -> o2; u2 -> o3; r -> o1;
+}
