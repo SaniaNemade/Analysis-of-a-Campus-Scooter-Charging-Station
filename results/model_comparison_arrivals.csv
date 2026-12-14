@@ -1,0 +1,4 @@
+arrival model,mean abs error vs Nov (pp),max abs error vs Nov (pp),Nov hours inside 95% band,peak arrivals per hour,ports needed (2 h limit)
+Constant rate,2.7000496292985052,6.597061098221192,0/15,5.80112,17
+2-hour blocks,0.7680235938000446,3.1446829094259785,11/15,11.405718353344769,23
+Hourly NHPP (base),0.6204169672159098,2.7847149047057465,12/15,12.089812692967408,23

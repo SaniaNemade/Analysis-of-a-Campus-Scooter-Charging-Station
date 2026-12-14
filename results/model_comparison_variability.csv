@@ -1,0 +1,4 @@
+variability model,CV,model var/mean at Nov level,observed Nov var/mean,ports needed (2 h limit)
+Poisson only (CV 0),0.0,1.0012579620461088,3.953596287703017,23
+October CV (base),0.092,2.185481841757023,3.953596287703017,23
+November-matched CV,0.1433829657121149,3.97594725821844,3.953596287703017,23
