@@ -1,55 +1,103 @@
-# Charge While You Learn — SYS 611 Final Project
+# Analysis of a Campus Scooter Charging Station
 
-Discrete-event simulation (with a CC–CV charging ODE) of a scooter charging
-station near Stevens Institute of Technology. Finds how many ports and what
-session time limit keep the share of students turned away at or below 5%.
+A discrete-event simulation, coupled with a battery-charging ODE, of a paid e-scooter
+charging station near the Stevens campus in Hoboken, NJ. The study asks how many charging
+ports, and what session rule, keep the share of students turned away at or below 5%.
 
-## How to run (about 1 minute in total)
+## Key results
 
-Requirements: Python 3.10+, `numpy`, `scipy`, `pandas`, `matplotlib`
-(`pip install -r requirements.txt`). Graphviz `dot` is only needed to redraw Figure 1.
+| Policy                | Ports needed (≤ 5% turned away) |
+| --------------------- | ------------------------------- |
+| No limit              | 28                              |
+| Release when full     | 26                              |
+| 2 h time limit        | 23–24                           |
+| Release at 80% charge | 21                              |
+| **1.5 h time limit**  | **20**                          |
 
-```
+- **Recommendation:** about 20 ports with a 1.5-hour limit turns away 4.7% of students
+  (95% CI 4.4–5.0%) at today's estimated demand of about 87 scooters per weekday.
+- The 1.5 h limit stays best at every compliance level tested (30–90%).
+- A constant-rate (Erlang-B style) model would under-size the station by about 6 ports.
+- Demand (scooter adoption) is the most influential input; see `results/ports_vs_adoption.csv`.
+
+## How to run (about 1.5 minutes)
+
+Requirements: Python 3.10+, `numpy`, `scipy`, `pandas`, `matplotlib`.
+
+```bash
+pip install -r requirements.txt
 python run_all.py
 ```
 
-This runs, in order:
+This runs five steps in order:
 
-| Step | Script | Produces |
-| --- | --- | --- |
-| 1 | `arrival_profile.py` | `data/arrival_rates_*.csv`, `data/hourly_counts_*.csv` from the raw Citi Bike files in `data/raw/` |
-| 2 | `verify.py` | generator KS tests, ODE vs RK4, hand trace, Erlang-B benchmark → `results/verification.json`, `results/hand_trace.csv`, `results/erlang_b_check.csv`, Figures 2–4 |
-| 3 | `validate.py` | held-out November comparison → `results/validation.json`, Figure 5 |
-| 4 | `experiments.py` | replication count, scenario grid, paired differences, time-of-day, sensitivity, ports vs adoption → `results/*.csv`, `results/experiments.json`, Figures 6–9 |
+| Step | Script                | Produces                                                                                                                                                                                                                                                             |
+| ---- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `arrival_profile.py`  | Arrival pattern from the raw Citi Bike data → `data/arrival_rates_*.csv`, `data/hourly_counts_*.csv`                                                                                                                                                                 |
+| 2    | `verify.py`           | Generator KS tests, ODE vs RK4, hand trace, Erlang-B benchmark → `results/verification.json`, `results/hand_trace.csv`, `results/erlang_b_check.csv`                                                                                                                 |
+| 3    | `validate.py`         | Held-out November 2026 comparison → `results/validation.json`                                                                                                                                                                                                        |
+| 4    | `experiments.py`      | Replication count, ports × time-limit scenarios, paired differences, time of day, sensitivity, ports vs adoption → `results/scenarios.csv`, `results/paired_differences.csv`, `results/sensitivity.csv`, `results/ports_vs_adoption.csv`, `results/experiments.json` |
+| 5    | `model_comparison.py` | Alternative arrival and variability models (scored on November) and release policies → `results/model_comparison_*.csv`                                                                                                                                              |
 
-Figure 1 (model diagram): `dot -Tpng -Gdpi=220 diagrams/model_activity.dot -o figures/fig_model_diagram.png`
+All figures are saved to `figures/`.
+
+To redraw the model diagram (needs Graphviz):
+
+```bash
+dot -Tpng -Gdpi=220 diagrams/model_activity.dot -o figures/fig_model_diagram.png
+```
 
 ### Google Colab
 
-1. Upload the zip, then in a cell: `!unzip -q scooter_station_sim.zip && %cd scooter_station_sim`
-2. `!python run_all.py`
-3. Figures are in `figures/`, numbers in `results/`.
+```python
+!git clone https://github.com/SaniaNemade/Analysis-of-a-Campus-Scooter-Charging-Station.git
+%cd Analysis-of-a-Campus-Scooter-Charging-Station
+!python run_all.py
+```
 
-## Code layout
+## Repository layout
 
 ```
 scootersim/
-  generators.py  inverse-transform generators: exponential, triangular, lognormal, NHPP (time inversion), daily level
-  charging.py    CC–CV ODE: exact solution, RK4 check, time-to-charge
-  model.py       event-list simulation of one weekday (ARRIVE / UNPLUG events)
-  params.py      base-case parameters and demand calculation
-  runner.py      independent streams per replication, common random numbers, 95% CIs
-  style.py       figure style
+  generators.py   inverse-transform generators: exponential, triangular, lognormal,
+                  non-homogeneous Poisson arrivals (time inversion), daily demand level
+  charging.py     CC–CV charging ODE: exact solution, RK4 check, time-to-charge
+  model.py        event-list simulation of one weekday (ARRIVE / UNPLUG events),
+                  time-limit and charge-based release policies
+  params.py       base-case parameters and daily demand
+  runner.py       independent random streams, common random numbers, 95% CIs
+  style.py        figure style
+data/             raw Citi Bike files (data/raw/) and processed arrival data
+diagrams/         Graphviz source of the model diagram
+figures/          all figures
+results/          all numerical results (CSV / JSON)
 ```
+
+## Model summary
+
+- **Arrivals:** non-homogeneous Poisson process; hourly shape from weekday e-bike arrivals at
+  the four Citi Bike stations bordering Stevens (Oct 2026), scaled to
+  8,367 students × 2.6% adoption × 0.8 on campus × 0.5 needing a charge ≈ 87 per weekday,
+  with a LogNormal daily demand level (CV 0.092).
+- **Charge on arrival:** Triangular(5%, 25%, 50%).
+- **Time on campus:** LogNormal, median 2.5 h.
+- **Charging:** constant-current / constant-voltage ODE, 0→99% in 4 h (Hiboy S2: 3–5 h).
+- **Station:** c ports, no queue (students who find no free port go to class).
+- **Policies:** no limit, fixed time limits (1.5 / 2 / 3 h), or release at a target charge;
+  70% of students comply with the rule.
+- **Success:** leaving with at least 50% charge (full-speed ride home).
 
 ## Reproducibility
 
-All randomness comes from `numpy.random.SeedSequence` (master seed 611). Each
-replication day spawns separate streams for arrivals, daily level, charge on
-arrival, time on campus and compliance; the same day index uses the same streams
-in every scenario (common random numbers). Re-running gives identical results.
+All randomness comes from `numpy.random.SeedSequence` (master seed 611). Each simulated day
+spawns separate streams for arrivals, daily demand level, charge on arrival, time on campus
+and compliance. The same day index uses the same streams in every scenario (common random
+numbers), so re-running gives identical results.
 
-## Data
+## Data sources
 
-`data/raw/JC-202610-citibike-tripdata.zip`, `JC-202611-citibike-tripdata.zip`:
-Citi Bike Jersey City trip histories, https://citibikenyc.com/system-data
+- Citi Bike Jersey City trip histories, October and November 2026: https://citibikenyc.com/system-data
+- Stevens Institute of Technology, Facts and Figures (Fall 2025 headcount)
+- Stevens Fall 2022 Student Commute Habits Survey
+- Hiboy S2 specifications and ERideHero test results
+- NYC DOT, _Safer Charging, Safer Deliveries_ (public e-bike charging pilot)
