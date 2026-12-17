@@ -58,13 +58,13 @@ report["nhpp_daily_mean"] = daily.mean()
 report["nhpp_daily_var_over_mean"] = daily.var(ddof=1) / daily.mean()
 report["nhpp_target_daily"] = rf.total
 
-fig, ax = plt.subplots(1, 4, figsize=(10.5, 2.5))
+fig, ax = plt.subplots(1, 4, figsize=(11.5, 3.1))
 hrs = rf.breaks_t[:-1]
 ax[0].bar(hrs + 0.5, sim_mean, width=0.8, color=BLUE, alpha=0.55, label="Simulated (3,000 days)")
 ax[0].step(rf.breaks_t, np.r_[rf.rates, rf.rates[-1]], where="post", color=ORANGE, lw=1.6, label="Target rate")
 ax[0].set(title="(a) Arrivals: NHPP by hour", xlabel="Hour of day", ylabel="Arrivals per hour")
 ax[0].set_ylim(0, 16.5)
-ax[0].legend(frameon=False, loc="upper left", fontsize=7)
+ax[0].legend(frameon=False, loc="upper left", fontsize=8.5)
 x = np.linspace(0, 0.55, 300)
 ax[1].hist(soc, bins=40, density=True, color=BLUE, alpha=0.55)
 ax[1].plot(x, tri.pdf(x), color=ORANGE, lw=1.6)
@@ -132,8 +132,25 @@ def erlang_b(c, a):
 
 
 lam, T = 6.0, 4000.0          # constant 6 arrivals/h over a long horizon (steady state)
-mean_dwell = logn.mean()
-mean_min2 = quad(lambda t: logn.sf(t), 0, 2.0)[0]      # E[min(D, 2)]
+
+
+def mean_plugged(L):
+    """Expected time a port is held (the Erlang-B service time) under each release rule,
+    with everyone following the rule: E[min(D, release time)]."""
+    if L is None:
+        return logn.mean()
+    if isinstance(L, str):                               # release at a target charge
+        target = float(L.split(":")[1])
+        r, k = ch.rates_for(p["full_charge_h"])
+
+        def e_min(t):                                    # E[min(D, t)] = integral of P(D > x)
+            return quad(lambda x: logn.sf(x), 0, t)[0]
+        return quad(lambda s0: e_min(ch.time_to_reach(s0, target, r, k)) * tri.pdf(s0), a, b)[0]
+    return quad(lambda t: logn.sf(t), 0, L)[0]
+
+
+RULES = {"none": None, "3 h": 3.0, "2 h": 2.0, "1.5 h": 1.5, "release at 80%": "soc:0.8"}
+service = {name: mean_plugged(L) for name, L in RULES.items()}
 pe = dict(p, open_h=0.0, close_h=T, day_cv=0.0, compliance=1.0)
 rf_const = g.PiecewiseRate(np.full(int(T), lam), 0.0)
 rows = []
@@ -141,28 +158,35 @@ for seed in range(5):
     streams = M.make_streams(np.random.SeedSequence([611, seed]))
     d = M.draw_day(pe, rf_const, streams)
     for c in range(6, 27, 2):
-        for limit, es in [(None, mean_dwell), (2.0, mean_min2)]:
-            r = M.simulate_day(pe, c, limit, d)
-            rows.append({"seed": seed, "c": c, "limit": "none" if limit is None else "2 h",
-                         "sim": r["p_blocked"], "erlang_b": erlang_b(c, lam * es)})
+        for name, L in RULES.items():
+            r = M.simulate_day(pe, c, L, d)
+            rows.append({"seed": seed, "c": c, "limit": name,
+                         "sim": r["p_blocked"], "erlang_b": erlang_b(c, lam * service[name])})
 eb = pd.DataFrame(rows)
-ebs = eb.groupby(["limit", "c"]).agg(sim=("sim", "mean"), sim_sd=("sim", "std"), erlang_b=("erlang_b", "first")).reset_index()
+ebs = eb.groupby(["limit", "c"], sort=False).agg(sim=("sim", "mean"), sim_sd=("sim", "std"),
+                                               erlang_b=("erlang_b", "first")).reset_index()
 ebs["sim_hw"] = 1.96 * ebs["sim_sd"] / np.sqrt(5)
-ebs["inside_ci"] = (ebs["erlang_b"] - ebs["sim"]).abs() <= ebs["sim_hw"]
+# a case with no turn-aways at all has a zero-width CI; count it as a match when the formula
+# value is also negligible (below 0.05%)
+ebs["inside_ci"] = ((ebs["erlang_b"] - ebs["sim"]).abs() <= ebs["sim_hw"]) | \
+    ((ebs["sim"] == 0) & (ebs["erlang_b"] < 0.0005))
 ebs.to_csv(RES / "erlang_b_check.csv", index=False)
 report["erlang_max_abs_diff"] = float((ebs["sim"] - ebs["erlang_b"]).abs().max())
 report["erlang_inside_ci"] = f"{int(ebs['inside_ci'].sum())}/{len(ebs)}"
-report["offered_load_none"] = lam * mean_dwell
-report["offered_load_2h"] = lam * mean_min2
+report["mean_plugged_h"] = service
+report["offered_load"] = {k: lam * v for k, v in service.items()}
 
-fig, ax = plt.subplots(figsize=(4.2, 2.6))
-for lim, col, lab in [("none", GREY, "No limit"), ("2 h", BLUE, "2 h limit (all comply)")]:
-    s = ebs[ebs["limit"] == lim]
-    ax.plot(s["c"], s["erlang_b"], color=col, lw=1.4, label=f"Erlang-B: {lab}")
-    ax.errorbar(s["c"], s["sim"], yerr=s["sim_hw"], fmt="o", ms=3.5, color=col, mfc="white", capsize=2,
-                label=f"Simulation: {lab}")
+fig, ax = plt.subplots(figsize=(4.6, 3.0))
+cols = {"none": GREY, "3 h": "#7b5cc4", "2 h": BLUE, "1.5 h": GREEN, "release at 80%": RED}
+for name in RULES:
+    s = ebs[ebs["limit"] == name]
+    ax.plot(s["c"], s["erlang_b"], color=cols[name], lw=1.4, label="no limit" if name == "none" else name)
+    ax.errorbar(s["c"], s["sim"], yerr=s["sim_hw"], fmt="o", ms=3.5, color=cols[name], mfc="white",
+                capsize=2)
+ax.plot([], [], "o", color="black", mfc="white", ms=3.5, label="simulation (95% CI)")
+ax.plot([], [], "-", color="black", lw=1.4, label="Erlang-B formula")
 ax.set(xlabel="Charging ports c", ylabel="Probability turned away")
-ax.legend(frameon=False, fontsize=7)
+ax.legend(frameon=False, fontsize=8, ncol=2)
 fig.tight_layout()
 fig.savefig(FIG / "fig_erlang_b.png")
 plt.close(fig)
